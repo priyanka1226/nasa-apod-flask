@@ -12,9 +12,9 @@ response = requests.get(url, params=params)
 data = response.json()
 
 
-print("Title:", data["title"])
-print("Date:", data["date"])
-print("Explanation:", data["explanation"])
-print("Image URL:", data["url"])
+# print("Title:", data["title"])
+# print("Date:", data["date"])
+# print("Explanation:", data["explanation"])
+# print("Image URL:", data["url"])
 
-# print("Full response:", data)
+print("Full response:", data)

@@ -21,6 +21,10 @@
       margin: 50px auto;
       width: 80%;
     }
+    #apodImage, #apodVideo {
+      display: block;
+      margin: 20px auto;   
+    }
     #date1{
       padding: 0.5% 0.5% 0.2%;
       font-style: italic;
@@ -71,6 +75,8 @@
     <h1 id="title">NASA Astronomy Picture of the Day</h1>
     <h3 id="date"></h3>
     <img id="apodImage" src="" alt="NASA APOD">
+    <iframe id="apodVideo" src="" alt="NASA APOD VIDEO" frameborder="0" allowfullscreen style="width:90%; height:500px; display:none; border-radius:10px; box-shadow:0px 0px 20px rgba(255,255,255,0.5);"></iframe>
+
     <br>
     <button id="viewBtn">View Image</button>
     <button id="downloadBtn">Download Image</button>
@@ -81,6 +87,7 @@
   <script>
     const dateInp = document.getElementById("date1");
     const today = new Date().toISOString().split('T')[0];
+    const viewBtn = document.getElementById("viewBtn");
     dateInp.max = today;
     dateInp.min = "1995-06-16";
 
@@ -95,8 +102,31 @@
         .then(data => {
           document.getElementById("title").innerText = data.title;
           document.getElementById("date").innerText = data.date;
-          document.getElementById("apodImage").src = data.url;
           document.getElementById("explanation").innerText = data.explanation;
+
+          // document.getElementById("apodImage").src = data.url;
+          const view = document.getElementById("viewBtn");
+          const img = document.getElementById("apodImage");
+          const vid = document.getElementById("apodVideo");
+          const downloadBtn = document.getElementById("downloadBtn");
+          if(data.media_type === "image" && data.url){
+              img.style.display = "block";
+              img.src = data.url;
+              vid.style.display = "none";
+              viewBtn.style.display="inline-block";
+              downloadBtn.style.display = "inline-block";
+          } else if(data.media_type === "other" && data.url){
+              vid.style.display = "block";
+              vid.src = data.url;
+              img.style.display = "none";
+              downloadBtn.style.display = "none";
+          } else {
+              img.style.display = "none";
+              vid.style.display = "none";
+              viewBtn.style.display = "none";  // hide view button
+              downloadBtn.style.display = "none";
+              alert("Video content not available for this day.");
+          }
 
           if(!date){
               dateInp.value = data.date;
@@ -113,29 +143,41 @@
     });
 
     viewBtn.addEventListener("click", () => {
-      const imgSrc = document.getElementById("apodImage").src;
+      const img = document.getElementById("apodImage");
+      const vid = document.getElementById("apodVideo");
       
-      if(!imgSrc){
-        alert("No image available to download!");
+      if(img.style.display === "block" && img.src){
+        window.open(img.src, "_blank");
+      } 
+      else if(vid.style.display === "block" && vid.src){
+          if(vid.src.includes("youtube.com") || vid.src.includes("vimeo.com")){
+              window.open(vid.src, "_blank"); 
+          } else {
+              const newWin = window.open("", "_blank");
+              newWin.document.write(`
+                  <html>
+                  <head><title>APOD Video</title></head>
+                  <body style="margin:0; display:flex; justify-content:center; align-items:center; height:100vh; background:black;">
+                    <iframe src="${vid.src}" frameborder="0" allowfullscreen style="width:90%; height:90%;"></iframe>
+                  </body>
+                  </html>
+              `);
+              newWin.document.close();
+          }
+      }
+      else{
+        alert("No content available to display!");
         return;
       }
 
-      const link = document.createElement("a");
-      const dateText = document.getElementById("date").innerText;
-      link.href = imgSrc;
-      link.download = `APOD_${dateText}.jpg`; 
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     });
 
     document.getElementById("downloadBtn").addEventListener("click", () => {
-      const imgUrl = document.getElementById("apodImage").src;
-      if (!imgUrl) {
-        alert("No image available to download!");
-        return;
-      }
-
+       const imgUrl = document.getElementById("apodImage").src; 
+       if (!imgUrl) { 
+        alert("No image available to download!"); 
+        return; 
+      } 
       window.location.href = `/download?url=${encodeURIComponent(imgUrl)}`;
     });
 
